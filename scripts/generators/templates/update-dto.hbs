@@ -1,0 +1,12 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsString, IsOptional{{#each fields}}{{#if (eq type "int")}}, IsInt{{/if}}{{#if (eq type "float")}}, IsNumber{{/if}}{{#if (eq type "boolean")}}, IsBoolean{{/if}}{{#if (eq type "datetime")}}, IsDateString{{/if}}{{#if (eq type "uuid")}}, IsUUID{{/if}}{{#if (eq type "json")}}, IsObject{{/if}}{{/each}} } from 'class-validator';
+
+export class Update{{moduleName}}Dto {
+{{#each fields}}
+  @ApiPropertyOptional({ example: {{#if (eq swaggerType "string")}}'example'{{else if (eq swaggerType "number")}}0{{else if (eq swaggerType "boolean")}}true{{else}}{}{{/if}} })
+  {{validator}}
+  @IsOptional()
+  {{name}}?: {{tsType}};
+
+{{/each}}
+}

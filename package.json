@@ -1,0 +1,49 @@
+{
+  "name": "project-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack template: NestJS + Prisma + React + Vite",
+  "author": "Tiago Basei",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "npm run start:dev -w api",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w api && npm run build -w web",
+    "build:api": "npm run build -w api",
+    "build:web": "npm run build -w web",
+    "test": "npm run test -w api",
+    "test:cov": "npm run test:cov -w api",
+    "test:e2e": "npm run test:e2e -w api",
+    "lint": "npm run lint -w api && npm run lint -w web",
+    "lint:fix": "npm run lint:fix -w api && npm run lint:fix -w web",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "db:migrate": "npx prisma migrate dev",
+    "db:migrate:deploy": "npx prisma migrate deploy",
+    "db:generate": "npx prisma generate",
+    "db:studio": "npx prisma studio",
+    "db:seed": "npx prisma db seed",
+    "db:reset": "npx prisma migrate reset",
+    "generate:module": "npx ts-node scripts/generators/module-generator.ts",
+    "prepare": "npx prisma generate"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "concurrently": "^9.1.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "prisma": "^6.1.0",
+    "@prisma/client": "^6.1.0"
+  },
+  "prisma": {
+    "seed": "npx ts-node prisma/seed.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

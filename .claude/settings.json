@@ -1,0 +1,17 @@
+{
+  "project": {
+    "name": "project-template",
+    "type": "fullstack",
+    "stack": {
+      "backend": "nestjs",
+      "frontend": "react-vite",
+      "database": "postgresql",
+      "orm": "prisma"
+    }
+  },
+  "conventions": {
+    "testCoverage": 80,
+    "strictTypeScript": true,
+    "immutablePatterns": true
+  }
+}

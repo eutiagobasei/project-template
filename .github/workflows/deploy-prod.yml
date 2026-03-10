@@ -1,0 +1,58 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.VPS_HOST_PROD }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /opt/${{ vars.PROJECT_NAME || 'myapp' }}
+
+            # Pull latest code
+            git pull origin main
+
+            # Create .env from secrets
+            cat > .env << 'EOF'
+            PROJECT_NAME=${{ vars.PROJECT_NAME || 'myapp' }}
+            DOMAIN=${{ vars.DOMAIN }}
+            POSTGRES_USER=${{ secrets.POSTGRES_USER }}
+            POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+            POSTGRES_DB=${{ secrets.POSTGRES_DB }}
+            REDIS_PASSWORD=${{ secrets.REDIS_PASSWORD }}
+            JWT_SECRET=${{ secrets.JWT_SECRET }}
+            JWT_EXPIRES_IN=7d
+            MINIO_ACCESS_KEY=${{ secrets.MINIO_ACCESS_KEY }}
+            MINIO_SECRET_KEY=${{ secrets.MINIO_SECRET_KEY }}
+            MINIO_BUCKET=uploads
+            VITE_API_URL=${{ vars.VITE_API_URL }}
+            EOF
+
+            # Build and deploy
+            docker compose -f docker-compose.prod.yml build
+            docker compose -f docker-compose.prod.yml up -d
+
+            # Run migrations
+            docker compose -f docker-compose.prod.yml exec -T api npx prisma migrate deploy
+
+            # Cleanup old images
+            docker image prune -f
+
+            echo "Production deployment complete!"
+
+      - name: Health check
+        run: |
+          sleep 30
+          curl -f https://${{ vars.DOMAIN }}/api/v1/health || exit 1

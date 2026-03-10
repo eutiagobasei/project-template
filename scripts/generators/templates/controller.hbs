@@ -1,0 +1,78 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  HttpCode,
+  HttpStatus,
+  ParseUUIDPipe,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
+import { {{moduleName}}Service } from './{{moduleNameKebab}}.service';
+import { Create{{moduleName}}Dto } from './dto/create-{{moduleNameKebab}}.dto';
+import { Update{{moduleName}}Dto } from './dto/update-{{moduleNameKebab}}.dto';
+import { {{moduleName}}ResponseDto } from './dto/{{moduleNameKebab}}-response.dto';
+import { PaginationDto } from '../../common/dto/pagination.dto';
+
+@ApiTags('{{moduleNamePluralLower}}')
+@Controller('{{moduleNamePluralLower}}')
+@ApiBearerAuth()
+export class {{moduleName}}Controller {
+  constructor(private readonly {{moduleNameLower}}Service: {{moduleName}}Service) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create a new {{moduleNameLower}}' })
+  @ApiResponse({ status: 201, description: '{{moduleName}} created successfully', type: {{moduleName}}ResponseDto })
+  async create(@Body() dto: Create{{moduleName}}Dto): Promise<{{moduleName}}ResponseDto> {
+    const {{moduleNameLower}} = await this.{{moduleNameLower}}Service.create(dto);
+    return {{moduleName}}ResponseDto.fromEntity({{moduleNameLower}});
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'Get all {{moduleNamePluralLower}}' })
+  @ApiResponse({ status: 200, description: '{{moduleNamePlural}} retrieved successfully' })
+  async findAll(@Query() pagination: PaginationDto) {
+    const result = await this.{{moduleNameLower}}Service.findAll(pagination);
+    return {
+      ...result,
+      data: result.data.map({{moduleName}}ResponseDto.fromEntity),
+    };
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get {{moduleNameLower}} by ID' })
+  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 200, description: '{{moduleName}} retrieved successfully', type: {{moduleName}}ResponseDto })
+  @ApiResponse({ status: 404, description: '{{moduleName}} not found' })
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<{{moduleName}}ResponseDto> {
+    const {{moduleNameLower}} = await this.{{moduleNameLower}}Service.findOne(id);
+    return {{moduleName}}ResponseDto.fromEntity({{moduleNameLower}});
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update {{moduleNameLower}}' })
+  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 200, description: '{{moduleName}} updated successfully', type: {{moduleName}}ResponseDto })
+  @ApiResponse({ status: 404, description: '{{moduleName}} not found' })
+  async update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: Update{{moduleName}}Dto,
+  ): Promise<{{moduleName}}ResponseDto> {
+    const {{moduleNameLower}} = await this.{{moduleNameLower}}Service.update(id, dto);
+    return {{moduleName}}ResponseDto.fromEntity({{moduleNameLower}});
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete {{moduleNameLower}}' })
+  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
+  @ApiResponse({ status: 204, description: '{{moduleName}} deleted successfully' })
+  @ApiResponse({ status: 404, description: '{{moduleName}} not found' })
+  async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    await this.{{moduleNameLower}}Service.remove(id);
+  }
+}

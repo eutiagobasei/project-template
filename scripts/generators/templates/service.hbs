@@ -1,0 +1,63 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { Create{{moduleName}}Dto } from './dto/create-{{moduleNameKebab}}.dto';
+import { Update{{moduleName}}Dto } from './dto/update-{{moduleNameKebab}}.dto';
+import { PaginationDto, createPaginatedResult, PaginatedResult } from '../../common/dto/pagination.dto';
+import { {{moduleName}} } from '@prisma/client';
+
+@Injectable()
+export class {{moduleName}}Service {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(dto: Create{{moduleName}}Dto): Promise<{{moduleName}}> {
+    return this.prisma.{{moduleNameLower}}.create({
+      data: dto,
+    });
+  }
+
+  async findAll(pagination: PaginationDto): Promise<PaginatedResult<{{moduleName}}>> {
+    const [data, total] = await Promise.all([
+      this.prisma.{{moduleNameLower}}.findMany({
+        skip: pagination.skip,
+        take: pagination.take,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.{{moduleNameLower}}.count(),
+    ]);
+
+    return createPaginatedResult(data, total, pagination);
+  }
+
+  async findById(id: string): Promise<{{moduleName}} | null> {
+    return this.prisma.{{moduleNameLower}}.findUnique({
+      where: { id },
+    });
+  }
+
+  async findOne(id: string): Promise<{{moduleName}}> {
+    const {{moduleNameLower}} = await this.findById(id);
+
+    if (!{{moduleNameLower}}) {
+      throw new NotFoundException(`{{moduleName}} with ID ${id} not found`);
+    }
+
+    return {{moduleNameLower}};
+  }
+
+  async update(id: string, dto: Update{{moduleName}}Dto): Promise<{{moduleName}}> {
+    await this.findOne(id);
+
+    return this.prisma.{{moduleNameLower}}.update({
+      where: { id },
+      data: dto,
+    });
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.findOne(id);
+
+    await this.prisma.{{moduleNameLower}}.delete({
+      where: { id },
+    });
+  }
+}

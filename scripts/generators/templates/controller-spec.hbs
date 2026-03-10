@@ -1,0 +1,102 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { {{moduleName}}Controller } from './{{moduleNameKebab}}.controller';
+import { {{moduleName}}Service } from './{{moduleNameKebab}}.service';
+import { PrismaService } from '../../prisma/prisma.service';
+
+describe('{{moduleName}}Controller', () => {
+  let controller: {{moduleName}}Controller;
+  let service: {{moduleName}}Service;
+
+  const mock{{moduleName}} = {
+    id: '550e8400-e29b-41d4-a716-446655440000',
+{{#each fields}}
+    {{name}}: {{#if (eq swaggerType "string")}}'test'{{else if (eq swaggerType "number")}}1{{else if (eq swaggerType "boolean")}}true{{else}}{}{{/if}},
+{{/each}}
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  const mockPrismaService = {
+    {{moduleNameLower}}: {
+      create: jest.fn().mockResolvedValue(mock{{moduleName}}),
+      findMany: jest.fn().mockResolvedValue([mock{{moduleName}}]),
+      findUnique: jest.fn().mockResolvedValue(mock{{moduleName}}),
+      update: jest.fn().mockResolvedValue(mock{{moduleName}}),
+      delete: jest.fn().mockResolvedValue(mock{{moduleName}}),
+      count: jest.fn().mockResolvedValue(1),
+    },
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [{{moduleName}}Controller],
+      providers: [
+        {{moduleName}}Service,
+        {
+          provide: PrismaService,
+          useValue: mockPrismaService,
+        },
+      ],
+    }).compile();
+
+    controller = module.get<{{moduleName}}Controller>({{moduleName}}Controller);
+    service = module.get<{{moduleName}}Service>({{moduleName}}Service);
+  });
+
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  describe('create', () => {
+    it('should create a {{moduleNameLower}}', async () => {
+      const dto = {
+{{#each fields}}
+        {{name}}: {{#if (eq swaggerType "string")}}'test'{{else if (eq swaggerType "number")}}1{{else if (eq swaggerType "boolean")}}true{{else}}{}{{/if}},
+{{/each}}
+      };
+
+      const result = await controller.create(dto);
+
+      expect(result).toBeDefined();
+      expect(result.id).toBe(mock{{moduleName}}.id);
+    });
+  });
+
+  describe('findAll', () => {
+    it('should return paginated {{moduleNamePluralLower}}', async () => {
+      const result = await controller.findAll({ page: 1, limit: 10 } as any);
+
+      expect(result.data).toBeDefined();
+      expect(result.meta).toBeDefined();
+    });
+  });
+
+  describe('findOne', () => {
+    it('should return a {{moduleNameLower}} by id', async () => {
+      const result = await controller.findOne(mock{{moduleName}}.id);
+
+      expect(result).toBeDefined();
+      expect(result.id).toBe(mock{{moduleName}}.id);
+    });
+  });
+
+  describe('update', () => {
+    it('should update a {{moduleNameLower}}', async () => {
+      const dto = {
+{{#each fields}}
+        {{name}}: {{#if (eq swaggerType "string")}}'updated'{{else if (eq swaggerType "number")}}2{{else if (eq swaggerType "boolean")}}false{{else}}{}{{/if}},
+{{/each}}
+      };
+
+      const result = await controller.update(mock{{moduleName}}.id, dto);
+
+      expect(result).toBeDefined();
+    });
+  });
+
+  describe('remove', () => {
+    it('should delete a {{moduleNameLower}}', async () => {
+      await expect(controller.remove(mock{{moduleName}}.id)).resolves.not.toThrow();
+    });
+  });
+});
